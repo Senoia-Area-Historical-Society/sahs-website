@@ -31,6 +31,7 @@ export type TicketOrderRejection =
     | 'event_not_published'
     | 'event_not_ticketed'
     | 'event_missing_title'
+    | 'event_ended'
     | 'invalid_quantity';
 
 export type TicketOrder =
@@ -45,6 +46,42 @@ export type TicketOrder =
  */
 function isSellablePrice(value: unknown): value is number {
     return typeof value === 'number' && Number.isInteger(value) && value > 0;
+}
+
+/**
+ * How long after an event's start time checkout stays open. The listing pages stop
+ * offering tickets at midnight after the event day (`ticketSalesOpen` in
+ * `src/lib/ticketSales.ts`); this is the server's backstop for a stale tab, a cached
+ * bundle, or a crafted POST, so it is deliberately looser than the UI. A full day
+ * covers a same-night walk-up purchase on a phone at the door, and the naive-Eastern
+ * vs UTC skew described in `calendarTime.ts`.
+ *
+ * Before this existed nothing refused a finished event: the Box Office listed every
+ * ticketed post ever published, oldest first, so the November 2026 auction's buyers
+ * scrolled past years of closed events — each with a working Buy button.
+ */
+export const SALES_GRACE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * `eventDate` as epoch millis, or null when absent or unreadable. Duck-typed rather
+ * than imported, because this module must stay import-free (see CLAUDE.md): the Admin
+ * SDK hands over a `Timestamp` with `toMillis()`, legacy documents may hold an ISO
+ * string, and a serialized one arrives as `{ seconds }` or `{ _seconds }`.
+ */
+export function eventStartMillis(value: unknown): number | null {
+    if (value === null || value === undefined) return null;
+    let ms: number;
+    if (value instanceof Date) ms = value.getTime();
+    else if (typeof value === 'object' && typeof (value as { toMillis?: unknown }).toMillis === 'function') {
+        ms = (value as { toMillis: () => number }).toMillis();
+    } else if (typeof value === 'string' || typeof value === 'number') ms = new Date(value).getTime();
+    else if (typeof value === 'object') {
+        const v = value as { seconds?: unknown; _seconds?: unknown };
+        const secs = typeof v.seconds === 'number' ? v.seconds : v._seconds;
+        if (typeof secs !== 'number') return null;
+        ms = secs * 1000;
+    } else return null;
+    return Number.isFinite(ms) ? ms : null;
 }
 
 /**
@@ -66,10 +103,14 @@ function normalizeQuantity(value: unknown): number | null {
  *               document does not exist.
  * @param requestedQuantity  The client's `quantity`. Every other client-supplied
  *               pricing input is deliberately not a parameter — it is not consulted.
+ * @param now    Injected for tests. An undated post is never refused as ended: there
+ *               is no date to judge it by, and refusing would break a ticketed post
+ *               that simply was not given one.
  */
 export function resolveTicketOrder(
     post: Record<string, unknown> | undefined,
-    requestedQuantity: unknown
+    requestedQuantity: unknown,
+    now: number = Date.now()
 ): TicketOrder {
     if (!post) return { ok: false, reason: 'event_not_found' };
     if (post.status !== 'published') return { ok: false, reason: 'event_not_published' };
@@ -77,6 +118,9 @@ export function resolveTicketOrder(
 
     const title = typeof post.title === 'string' ? post.title.trim() : '';
     if (!title) return { ok: false, reason: 'event_missing_title' };
+
+    const startsAt = eventStartMillis(post.eventDate);
+    if (startsAt !== null && now > startsAt + SALES_GRACE_MS) return { ok: false, reason: 'event_ended' };
 
     const quantity = normalizeQuantity(requestedQuantity);
     if (quantity === null) return { ok: false, reason: 'invalid_quantity' };
@@ -90,7 +134,12 @@ export function resolveTicketOrder(
     };
 }
 
-/** 404 hides drafts from probing; everything else is a bad or unsellable request. */
+/**
+ * 404 hides drafts from probing; 410 tells the buyer's page that sales have closed
+ * (it shows that, rather than "try again"); everything else is a bad request.
+ */
 export function rejectionStatus(reason: TicketOrderRejection): number {
-    return reason === 'event_not_found' || reason === 'event_not_published' ? 404 : 400;
+    if (reason === 'event_not_found' || reason === 'event_not_published') return 404;
+    if (reason === 'event_ended') return 410;
+    return 400;
 }

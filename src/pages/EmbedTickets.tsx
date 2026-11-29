@@ -4,6 +4,9 @@ import { collection, query, where, getDocs, limit } from 'firebase/firestore';
 import { format } from 'date-fns';
 import { db } from '../lib/firebase';
 import { reserveCheckoutTab, startTicketCheckout } from '../lib/ticketCheckout';
+import { ticketCheckoutErrorMessage } from '../services/api';
+import { ticketSalesOpen } from '../lib/ticketSales';
+import { toDate } from '../lib/firestoreDates';
 import type { Post } from '../types';
 import { maxOrderQuantity } from '../lib/ticketQuantity';
 import TicketQuantityPicker from '../components/public/TicketQuantityPicker';
@@ -138,7 +141,7 @@ export default function EmbedTickets() {
       }
     } catch (err) {
       console.error('Ticket error:', err);
-      setError('We couldn’t start checkout. Please try again.');
+      setError(ticketCheckoutErrorMessage(err));
       setIsProcessing(false);
     }
   };
@@ -165,7 +168,8 @@ export default function EmbedTickets() {
   const isSoldOut = post.capacity ? remaining <= 0 : false;
   const maxQty = maxOrderQuantity(post.capacity, post.ticketsSold);
   const total = ((post.ticketPrice * quantity) / 100).toFixed(2);
-  const eventDay = post.eventDate?.toDate();
+  const eventDay = toDate(post.eventDate);
+  const salesClosed = !ticketSalesOpen(post);
 
   return (
     <div className="font-sans text-charcoal">
@@ -200,7 +204,11 @@ export default function EmbedTickets() {
             </div>
           </div>
 
-          {isSoldOut ? (
+          {salesClosed ? (
+            <div className="text-center py-6 border-t border-tan/20">
+              <p className="font-bold text-charcoal/70">Ticket sales for this event have closed.</p>
+            </div>
+          ) : isSoldOut ? (
             <div className="text-center py-6 border-t border-tan/20">
               <p className="font-bold text-charcoal/70">This event is sold out.</p>
             </div>
@@ -239,7 +247,7 @@ export default function EmbedTickets() {
                     value={name}
                     onChange={e => setName(e.target.value)}
                     placeholder="Jane Smith"
-                    className="w-full px-3 py-2 border border-tan-light rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-tan/50"
+                    className="w-full px-3 py-2 border border-tan-light rounded-md text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-tan/50"
                   />
                 </div>
                 <div>
@@ -251,10 +259,11 @@ export default function EmbedTickets() {
                     type="email"
                     required
                     autoComplete="email"
+                    inputMode="email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     placeholder="jane@example.com"
-                    className="w-full px-3 py-2 border border-tan-light rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-tan/50"
+                    className="w-full px-3 py-2 border border-tan-light rounded-md text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-tan/50"
                   />
                 </div>
               </div>

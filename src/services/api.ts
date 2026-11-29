@@ -187,6 +187,28 @@ export async function getSubmissions(): Promise<Submission[]> {
 // endpoint of ours in between. See the note at the top of `functions/src/index.ts`.
 
 /**
+ * A refused checkout, carrying the HTTP status so the buying surfaces can tell
+ * "ticket sales have closed" (410, `event_ended`) apart from a transient failure the
+ * buyer should simply retry.
+ */
+export class TicketCheckoutError extends Error {
+  readonly status: number;
+  constructor(status: number) {
+    super(`Cloud function returned ${status}`);
+    this.name = 'TicketCheckoutError';
+    this.status = status;
+  }
+}
+
+/** The message a buyer sees when checkout fails. */
+export function ticketCheckoutErrorMessage(err: unknown): string {
+  if (err instanceof TicketCheckoutError && err.status === 410) {
+    return 'Online ticket sales for this event have closed.';
+  }
+  return 'We couldn’t start checkout. Please try again.';
+}
+
+/**
  * The server derives price, title and the cancel-URL slug from `posts/{eventId}`;
  * sending them from here would be decorative at best and, for `price`, a way to
  * charge whatever the browser felt like. Only the buyer's own inputs go on the wire.
@@ -205,7 +227,7 @@ export async function submitTicketRequest(data: { eventId: string; quantity: num
     });
 
     if (!response.ok) {
-         throw new Error(`Cloud function returned ${response.status}`);
+      throw new TicketCheckoutError(response.status);
     }
 
     return await response.json();
