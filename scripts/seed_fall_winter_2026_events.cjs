@@ -287,23 +287,25 @@ ${PROGRAM_FOOTER}
   {
     key: 'christmas',
     slug: '2026-holiday-party',
-    title: '2026 Christmas Party — Save the Date',
-    // Provisional: the 2nd Thursday, matching 2025 (Dec 11) and prior years.
-    // The date is genuinely not settled — see the "date to be confirmed" copy.
+    title: '2026 Christmas Party',
+    // Confirmed by Shelley, Nov 29 2026: Thursday, December 10 at 6:30 PM — the same
+    // 2nd-Thursday slot this listing had held provisionally.
     eventDate: '2026-12-10T18:30:00-05:00',
     location: MUSEUM,
+    // The "-dated-" posters are the original illustrations with only the date and detail
+    // lines re-set (.artwork/retext_date_lines.py). New filenames so cached copies of the
+    // "date to be confirmed" posters are not served for the new URLs.
     art: {
-      bannerImage: 'christmas-banner-1920x1080.jpg',
-      mainImage: 'christmas-card-1200x675.jpg',
-      squareImage: 'christmas-square-1200x1200.jpg',
+      bannerImage: 'christmas-dated-banner-1920x1080.jpg',
+      mainImage: 'christmas-dated-card-1200x675.jpg',
+      squareImage: 'christmas-dated-square-1200x1200.jpg',
     },
     excerpt:
-      'Save the date for the SAHS Christmas Party this December at the Carmichael House. The exact date is still being confirmed — watch this page.',
+      'Join us for the SAHS Christmas Party on Thursday, December 10, at 6:30 PM at the Carmichael House — an evening of good food and good company to close out the year together.',
     content: `
 <h3>Save the Date</h3>
-<p>The Senoia Area Historical Society&rsquo;s <strong>Christmas Party</strong> returns this December at the Carmichael House &mdash; an evening of good food and good company to close out the year together.</p>
-<p><strong>The exact date is still being confirmed.</strong> The listing above shows our usual slot, the second Thursday of December, but please treat it as provisional until we announce the final date here and by email.</p>
-<p>In recent years the party has been a potluck, with SAHS providing the ham and members bringing a dish to share. We will confirm the format, the time and the RSVP details alongside the date.</p>
+<p>The Senoia Area Historical Society&rsquo;s <strong>Christmas Party</strong> is <strong>Thursday, December 10, 2026, at 6:30 PM</strong> at the Carmichael House &mdash; an evening of good food and good company to close out the year together.</p>
+<p>In recent years the party has been a potluck, with SAHS providing the ham and members bringing a dish to share. Watch your email for any RSVP details.</p>
 `,
   },
   {
