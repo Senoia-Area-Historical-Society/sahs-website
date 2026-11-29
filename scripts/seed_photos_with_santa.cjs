@@ -1,21 +1,19 @@
 /**
- * Creates (or updates) the "Photos with Santa at the Carmichael House" post as a DRAFT.
+ * Creates (or updates) the "Photos with Santa at the Carmichael House" post.
  *
  *   node scripts/seed_photos_with_santa.cjs                 # local emulator (default)
  *   node scripts/seed_photos_with_santa.cjs --prod          # production Firestore + Storage
  *   node scripts/seed_photos_with_santa.cjs --content-only  # copy/date fields only, no artwork
  *
- * The exact date is not set yet — only "a Saturday afternoon in December" is confirmed
- * as of authoring. `eventDate` below is a placeholder (the second Saturday) so the post
- * has something to sort by; update it once the board settles on a real date, and update
- * the "date to be confirmed" copy in CONTENT to match. Do not treat the placeholder date
- * as real when reasoning about this event elsewhere (e.g. calendar sync, box-office
- * scripts).
+ * Confirmed Nov 2026: Saturday, December 12, 2026, 1–4 PM Eastern. The post was published
+ * and its copy dated in ContentAdmin in October; CONTENT and `excerpt` below are folded in
+ * from that live document so a re-run does not revert them.
  *
- * status: 'draft' is intentional — do not flip to 'published' (here or in ContentAdmin)
- * until the date is confirmed. A published post fires the onPostWritten Google Calendar
- * sync in production (see CLAUDE.md), so publishing early would put a placeholder date on
- * the public Membership Calendar.
+ * The "-dated-" artwork replaces the original posters, whose pixels still said "date to be
+ * confirmed". It is the same illustration with only the bottom two lines re-set (see
+ * .artwork/retext_date_lines.py). New filenames rather than overwriting the old objects,
+ * so cached copies of the TBA poster (browsers, social previews) are not served for the
+ * new URL.
  *
  * The shared mechanics — bucket, upsert on slug, ticketsSold, publishDate-on-create,
  * artwork staging — live in ./lib/seedEvent.cjs.
@@ -24,31 +22,34 @@ const { runSeed } = require('./lib/seedEvent.cjs');
 
 const CARMICHAEL_HOUSE = 'Carmichael House, 6 Couch Street, Senoia, GA 30276';
 
-const CONTENT = `
-<h3>Photos with Santa</h3>
-<p>Bring the family to the historic <strong>Carmichael House</strong> this December for a holiday tradition &mdash; free photos with Santa on the porch of the Senoia Area Historical Society&rsquo;s home.</p>
-<p>We&rsquo;re planning for a <strong>Saturday afternoon in December</strong>. The exact date is still being finalized and will be announced here and by email as soon as it&rsquo;s confirmed &mdash; watch this space.</p>
-<p><em>Admission is free and open to all.</em></p>
-`.trim();
+const CONTENT =
+  '<p><strong>Ho Ho Ho! Santa Claus is Coming to SAHS!</strong></p>' +
+  '<p>Don’t miss this magical opportunity for <strong>free photos with Santa</strong> at the Senoia Area Historical Society! Gather your loved ones, grab your camera, and create cherished holiday memories.</p>' +
+  '<p><strong>Date:</strong> Saturday, December 12, 2026</p>' +
+  '<p><strong>Time:</strong> 1 PM – 4 PM</p>' +
+  '<p><strong>Location:</strong> Carmichael House, 6 Couch Street, Senoia, Georgia</p>' +
+  '<p><em>Admission is free and open to all.</em> We can’t wait to see your festive smiles!</p>';
 
 runSeed({
-  label: 'Photos with Santa (draft)',
+  label: 'Photos with Santa',
   slug: 'photos-with-santa-2026',
   artwork: 'photos-with-santa',
   art: [
-    { field: 'bannerImage', file: 'photos-with-santa-banner-1920x1080.jpg' },
-    { field: 'mainImage', file: 'photos-with-santa-card-1200x675.jpg' },
+    { field: 'bannerImage', file: 'photos-with-santa-dated-banner-1920x1080.jpg' },
+    { field: 'mainImage', file: 'photos-with-santa-dated-card-1200x675.jpg' },
   ],
   data: {
     type: 'event',
-    status: 'draft',
+    status: 'published',
     title: 'Photos with Santa at the Carmichael House',
-    // Placeholder only — the second Saturday of December, 1:00 PM EST. Update once the
-    // board confirms a real date; see the header comment.
+    // 1:00 PM EST (December is after DST ends, so -05:00).
     eventDate: new Date('2026-12-12T13:00:00-05:00'),
+    // A naive Eastern wall-clock string, as the admin form writes it — never a Date. See
+    // the datetime-local note in CLAUDE.md.
+    eventEndDate: '2026-12-12T16:00',
     content: CONTENT,
     excerpt:
-      'Bring the family for free photos with Santa on the porch of the historic Carmichael House this December — a Saturday afternoon, exact date to be confirmed.',
+      'Free photos with Santa at the Senoia Area Historical Society! Gather your loved ones, grab your camera, and create cherished holiday memories — Saturday, December 12, 1–4 PM.',
     location: CARMICHAEL_HOUSE,
     galleryImages: [],
     squareImage: null,
