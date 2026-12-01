@@ -48,7 +48,20 @@ over the `tickets` collection (paid quantity + order count, cancelled called out
 separately), and a match/mismatch verdict between the two. Targets production
 unless `FIRESTORE_EMULATOR_HOST` is set — the target is always printed first.
 
-No `STRIPE_SECRET_KEY` needed; this only reads Firestore, not Stripe.
+It also prints online gross, summed from each paid ticket's `totalAmount`. No
+`STRIPE_SECRET_KEY` is needed for any of that.
+
+For the treasurer's figures, add `--stripe` with a `STRIPE_SECRET_KEY` (a restricted,
+read-only key is enough): each order is looked up in Stripe for its processing fee and
+any refund, and the report adds fees, refunds and net. An order Stripe can't answer for
+is counted as "no fee data" and flagged, never assumed to be $0.
+
+In-person sales go through Square and never reach Firestore. To get one combined total,
+pass them by hand from the Square report: `--door-qty 40 --door-gross 2000` (dollars).
+These need the title to match exactly one event. Square's own fees are not deducted.
+
+`--csv FILE` writes one row per online order (date, confirmation number, buyer, quantity,
+gross, fee, refund, net, session id). It contains buyer names and emails.
 
 ## Gotcha: event titles repeat
 

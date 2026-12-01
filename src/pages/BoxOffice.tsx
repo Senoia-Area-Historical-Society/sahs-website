@@ -6,6 +6,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { Ticket, Calendar, MapPin, Loader2 } from 'lucide-react';
 import TicketPurchaseWidget from '../components/public/TicketPurchaseWidget';
 import Seo from '../components/Seo';
+import { formatDate, toMillis } from '../lib/firestoreDates';
+import { ticketSalesOpen } from '../lib/ticketSales';
 
 export default function BoxOffice() {
   const { user } = useAuth();
@@ -33,7 +35,16 @@ export default function BoxOffice() {
         const fetchedEvents = snapshot.docs
           .map(doc => ({ id: doc.id, ...doc.data() } as Post))
           .filter(event => event.ticketPrice && event.ticketPrice > 0)
-          .sort((a, b) => (a.eventDate?.toMillis() ?? 0) - (b.eventDate?.toMillis() ?? 0));
+          // Finished events used to stay listed forever, oldest first, so a buyer for
+          // the next event scrolled past every past one, each with a live Buy button.
+          .filter(event => ticketSalesOpen(event))
+          // Soonest first; an undated post (toMillis → 0) would otherwise jump to the
+          // top, so it goes last.
+          .sort((a, b) => {
+            const ma = toMillis(a.eventDate), mb = toMillis(b.eventDate);
+            if (!ma || !mb) return (ma ? 0 : 1) - (mb ? 0 : 1);
+            return ma - mb;
+          });
 
         setEvents(fetchedEvents);
       } catch (err: any) {
@@ -80,9 +91,9 @@ export default function BoxOffice() {
         ) : (
           <div className="space-y-12">
             {events.map(event => {
-              const dateStr = event.eventDate 
-                ? (event.eventDate as any).toDate().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-                : '';
+              // Through firestoreDates, never `.toDate()`: one malformed eventDate
+              // would otherwise blank the whole Box Office (see CLAUDE.md).
+              const dateStr = formatDate(event.eventDate, '', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
               return (
                 <div key={event.id} className="flex flex-col space-y-6">

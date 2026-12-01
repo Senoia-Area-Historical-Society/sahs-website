@@ -3,6 +3,7 @@ import {
   resolveTicketOrder,
   rejectionStatus,
   MAX_TICKET_QUANTITY,
+  SALES_GRACE_MS,
 } from '../../functions/src/ticketPricing';
 
 /**
@@ -123,5 +124,51 @@ describe('rejectionStatus', () => {
     expect(rejectionStatus('event_not_ticketed')).toBe(400);
     expect(rejectionStatus('event_missing_title')).toBe(400);
     expect(rejectionStatus('invalid_quantity')).toBe(400);
+  });
+});
+
+describe('resolveTicketOrder — sales close after the event', () => {
+  // The November 2026 auction: 6 PM Eastern on Nov 14 is 23:00 UTC.
+  const start = Date.parse('2026-11-14T23:00:00Z');
+  const hour = 60 * 60 * 1000;
+  const timestamp = { toMillis: () => start };
+
+  it('sells before the event', () => {
+    expect(resolveTicketOrder(published({ eventDate: timestamp }), 1, start - 48 * hour)).toMatchObject({ ok: true });
+  });
+
+  it('still sells at the door, and for the grace window after the start', () => {
+    expect(resolveTicketOrder(published({ eventDate: timestamp }), 1, start + hour)).toMatchObject({ ok: true });
+    expect(resolveTicketOrder(published({ eventDate: timestamp }), 1, start + SALES_GRACE_MS)).toMatchObject({ ok: true });
+  });
+
+  it('refuses once the grace window has passed', () => {
+    expect(resolveTicketOrder(published({ eventDate: timestamp }), 1, start + SALES_GRACE_MS + 1)).toEqual({
+      ok: false,
+      reason: 'event_ended',
+    });
+  });
+
+  it.each([
+    ['an ISO string', '2026-11-14T23:00:00Z'],
+    ['the { seconds } shape', { seconds: start / 1000 }],
+    ['the serialized { _seconds } shape', { _seconds: start / 1000 }],
+    ['a Date', new Date(start)],
+  ])('reads eventDate stored as %s', (_label, eventDate) => {
+    expect(resolveTicketOrder(published({ eventDate }), 1, start + 30 * 24 * hour)).toEqual({
+      ok: false,
+      reason: 'event_ended',
+    });
+  });
+
+  it('never refuses an undated or unreadable post as ended', () => {
+    const later = start + 365 * 24 * hour;
+    expect(resolveTicketOrder(published(), 1, later)).toMatchObject({ ok: true });
+    expect(resolveTicketOrder(published({ eventDate: 'not a date' }), 1, later)).toMatchObject({ ok: true });
+    expect(resolveTicketOrder(published({ eventDate: null }), 1, later)).toMatchObject({ ok: true });
+  });
+
+  it('answers 410 so the buyer is told sales closed rather than to retry', () => {
+    expect(rejectionStatus('event_ended')).toBe(410);
   });
 });
