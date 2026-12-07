@@ -312,6 +312,30 @@ ${PROGRAM_FOOTER}
 `,
   },
   {
+    key: 'jan-program',
+    slug: 'january-2027-program-real-heroes-of-the-american-revolution',
+    title: 'January 2027 Program: Real Heroes of the American Revolution',
+    // Speaker and title from Greg Crook, Dec 2026. Date is the usual second
+    // Thursday at 7:00 PM; January is EST (-05:00).
+    eventDate: '2027-01-14T19:00:00-05:00',
+    location: MUSEUM,
+    // No artwork yet: the event pages render a post without images.
+    art: {},
+    excerpt:
+      'Lawrence W. Reed, President Emeritus of the Foundation for Economic Education and author of Real Heroes, tells the stories of the men and women who won American independence. Thursday, January 14 at 7:00 PM. Members free; guests $5 suggested donation.',
+    content: `
+<h3>Real Heroes of the American Revolution</h3>
+<p>Join us for our January Monthly Program with author and speaker <strong>Lawrence W. Reed</strong>, our neighbor from Newnan.</p>
+<p>As the nation marks 250 years since 1776, Larry will tell the stories of some of the real heroes of the American Revolution &mdash; the people whose courage, character and conviction carried the cause of independence.</p>
+
+<h3>About the Speaker</h3>
+<p>Lawrence W. Reed is President Emeritus of the Foundation for Economic Education (FEE), which he led from 2008 to 2019, and before that he was president of the Mackinac Center for Public Policy in Michigan for 21 years. He is the author of <em>Real Heroes: Inspiring True Stories of Courage, Character and Conviction</em> and, most recently, <em>Born of Ideas: How Principles, Faith, and Courage Forged America</em>, and has written thousands of columns and spoken in dozens of countries. He holds degrees in economics from Grove City College and in history from Slippery Rock State University, and has lived in Newnan since 2010.</p>
+
+<h3>Details</h3>
+<p>Doors open at 6:30 PM for light refreshments and socializing. The program begins at 7:00 PM. Admission is free for members, with a suggested donation of $5 per person for guests.</p>
+`,
+  },
+  {
     key: 'feb-program',
     slug: 'february-2027-program-basics-of-research-in-georgia',
     title: 'February 2027 Program: The Basics of Research in Georgia',
