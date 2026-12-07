@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Calendar, MapPin, HandHelping } from 'lucide-react';
 import { format } from 'date-fns';
 import type { Post } from '../../types';
+import { toDate } from '../../lib/firestoreDates';
 
 type EventCardVariant = 'hero' | 'standard' | 'past';
 
@@ -39,7 +40,7 @@ function DateBadge({ date }: { date: Date }) {
 }
 
 function CardImage({ post, className, muted = false }: { post: Post; className: string; muted?: boolean }) {
-  const eventDay = post.eventDate?.toDate();
+  const eventDay = toDate(post.eventDate);
   return (
     <div className={`relative overflow-hidden ${className}`}>
       {post.mainImage ? (
@@ -59,7 +60,7 @@ function CardImage({ post, className, muted = false }: { post: Post; className: 
 }
 
 function MetadataRow({ post, compact = false }: { post: Post; compact?: boolean }) {
-  const eventDay = post.eventDate?.toDate() ?? post.publishDate?.toDate();
+  const eventDay = toDate(post.eventDate) ?? toDate(post.publishDate);
   const textSize = compact ? 'text-xs' : 'text-sm';
   return (
     <div className={`flex flex-col gap-1.5 font-sans text-charcoal/60 ${textSize}`}>
@@ -89,7 +90,10 @@ function VolunteerPill() {
 }
 
 function EventJsonLd({ post, ticket }: { post: Post; ticket: TicketState }) {
-  if (!post.eventDate) return null;
+  // Coerced, never `.toDate()`: one string-shaped eventDate would otherwise throw
+  // during render and blank the whole page (see CLAUDE.md).
+  const start = toDate(post.eventDate);
+  if (!start) return null;
   const url = `${window.location.origin}/news/${post.slug}`;
   const schema: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -97,7 +101,7 @@ function EventJsonLd({ post, ticket }: { post: Post; ticket: TicketState }) {
     name: post.title,
     // Full ISO datetime (UTC): unambiguous for crawlers regardless of the
     // rendering client's timezone.
-    startDate: post.eventDate.toDate().toISOString(),
+    startDate: start.toISOString(),
     eventStatus: 'https://schema.org/EventScheduled',
     url,
   };
@@ -123,11 +127,19 @@ function EventJsonLd({ post, ticket }: { post: Post; ticket: TicketState }) {
   );
 }
 
+/**
+ * schema.org Event markup for a post, for surfaces that list an event without
+ * rendering an `EventCard` (the Home agenda). Same output as the cards emit.
+ */
+export function EventStructuredData({ post }: { post: Post }) {
+  return <EventJsonLd post={post} ticket={ticketState(post)} />;
+}
+
 export default function EventCard({ post, variant = 'standard', showVolunteerPill = false }: EventCardProps) {
   const detailPath = `/news/${post.slug}`;
 
   if (variant === 'past') {
-    const pastDate = (post.eventDate ?? post.publishDate)?.toDate();
+    const pastDate = toDate(post.eventDate) ?? toDate(post.publishDate);
     return (
       <article className={CARD_SHELL}>
         <Link to={detailPath} aria-label={`View recap of ${post.title}`} className="block h-full">
