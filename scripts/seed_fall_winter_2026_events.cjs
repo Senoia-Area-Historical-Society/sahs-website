@@ -305,7 +305,60 @@ ${PROGRAM_FOOTER}
     content: `
 <h3>Save the Date</h3>
 <p>The Senoia Area Historical Society&rsquo;s <strong>Christmas Party</strong> is <strong>Thursday, December 10, 2026, at 6:30 PM</strong> at the Carmichael House &mdash; an evening of good food and good company to close out the year together.</p>
-<p>In recent years the party has been a potluck, with SAHS providing the ham and members bringing a dish to share. Watch your email for any RSVP details.</p>
+<p>The party is a potluck: SAHS provides the ham, and members bring a dish to share.</p>
+
+<h3>Bring a Dish</h3>
+<p>So we end up with a good spread and not six of the same casserole, please let us know what you plan to bring on the <a href="https://docs.google.com/forms/d/e/1FAIpQLSdy2dXO2zApw7aaNxsiMWd_AWKQ_Xc9OxAQDxh9iYq0V9RHKg/viewform" target="_blank" rel="noopener noreferrer"><strong>potluck sign-up form</strong></a>.</p>
+`,
+  },
+  {
+    key: 'jan-program',
+    slug: 'january-2027-program-real-heroes-of-the-american-revolution',
+    title: 'January 2027 Program: Real Heroes of the American Revolution',
+    // Speaker and title from Greg Crook, Dec 2026. Date is the usual second
+    // Thursday at 7:00 PM; January is EST (-05:00).
+    eventDate: '2027-01-14T19:00:00-05:00',
+    location: MUSEUM,
+    // Parchment posters in the style of Susan Stitt's Sept/Oct flyers; regenerate with
+    // .artwork/generate-winter-2027-programs.sh.
+    artDir: 'winter-2027-programs',
+    art: { bannerImage: 'jan-program-banner-1920x1080.jpg', mainImage: 'jan-program-card-1200x675.jpg' },
+    excerpt:
+      'Lawrence W. Reed, President Emeritus of the Foundation for Economic Education and author of Real Heroes, tells the stories of the men and women who won American independence. Thursday, January 14 at 7:00 PM. Members free; guests $5 suggested donation.',
+    content: `
+<h3>Real Heroes of the American Revolution</h3>
+<p>Join us for our January Monthly Program with author and speaker <strong>Lawrence W. Reed</strong>, our neighbor from Newnan.</p>
+<p>As the nation marks 250 years since 1776, Larry will tell the stories of some of the real heroes of the American Revolution &mdash; the people whose courage, character and conviction carried the cause of independence.</p>
+
+<h3>About the Speaker</h3>
+<p>Lawrence W. Reed is President Emeritus of the Foundation for Economic Education (FEE), which he led from 2008 to 2019, and before that he was president of the Mackinac Center for Public Policy in Michigan for 21 years. He is the author of <em>Real Heroes: Inspiring True Stories of Courage, Character and Conviction</em> and, most recently, <em>Born of Ideas: How Principles, Faith, and Courage Forged America</em>, and has written thousands of columns and spoken in dozens of countries. He holds degrees in economics from Grove City College and in history from Slippery Rock State University, and has lived in Newnan since 2010.</p>
+
+<h3>Details</h3>
+<p>Doors open at 6:30 PM for light refreshments and socializing. The program begins at 7:00 PM. Admission is free for members, with a suggested donation of $5 per person for guests.</p>
+`,
+  },
+  {
+    key: 'feb-program',
+    slug: 'february-2027-program-basics-of-research-in-georgia',
+    title: 'February 2027 Program: The Basics of Research in Georgia',
+    // Speaker and title from Greg Crook, Dec 2 2026. Date is the usual second
+    // Thursday at 7:00 PM; February is EST (-05:00).
+    eventDate: '2027-02-11T19:00:00-05:00',
+    location: MUSEUM,
+    artDir: 'winter-2027-programs',
+    art: { bannerImage: 'feb-program-banner-1920x1080.jpg', mainImage: 'feb-program-card-1200x675.jpg' },
+    excerpt:
+      'Genealogist and historian Robert S. Davis, author of more than 2,000 works on Georgia history and records, shares the basics of researching your Georgia ancestors. Thursday, February 11 at 7:00 PM. Members free; guests $5 suggested donation.',
+    content: `
+<h3>The Basics of Research in Georgia</h3>
+<p>Join us for our February Monthly Program with genealogist and historian <strong>Robert S. Davis</strong>, one of the best-known names in Georgia family history research.</p>
+<p>Whether you are just starting on your family tree or have hit a brick wall, Bob will walk through the essentials of researching in Georgia: which records survive, where to find them, and how to make the most of them.</p>
+
+<h3>About the Speaker</h3>
+<p>Robert Scott &ldquo;Bob&rdquo; Davis Jr. is a retired senior professor of history who built the genealogy program at Wallace State Community College in Hanceville, Alabama, work recognized in 2006 with the Award for Outstanding Leadership in History from the American Association for State and Local History. He has more than 2,000 publications on genealogy, history and records, most of them about Georgia, including the research guide <em>Georgia Research</em>, and has spoken at hundreds of meetings across the country.</p>
+
+<h3>Details</h3>
+<p>Doors open at 6:30 PM for light refreshments and socializing. The program begins at 7:00 PM. Admission is free for members, with a suggested donation of $5 per person for guests.</p>
 `,
   },
   {
@@ -342,15 +395,17 @@ async function findExisting(ev) {
 
 async function seed(ev) {
   const images = Object.fromEntries(ART_FIELDS.map(f => [f, null]));
+  // An event may keep its artwork outside ART_DIR (the 2027 programs do).
+  const artDir = ev.artDir ? path.join(__dirname, '../.artwork', ev.artDir) : ART_DIR;
   for (const [field, file] of Object.entries(ev.art)) {
     if (PROD) {
-      images[field] = await uploadArtwork(ev.slug, file);
+      images[field] = await uploadArtwork(ev.slug, file, artDir);
     } else {
       // The emulator has no Storage, so stage the art in Vite's public/ dir
       // (gitignored) and reference it by path so local pages render for real.
       const publicDir = path.join(__dirname, '../public/fw2026-art');
       fs.mkdirSync(publicDir, { recursive: true });
-      fs.copyFileSync(path.join(ART_DIR, file), path.join(publicDir, file));
+      fs.copyFileSync(path.join(artDir, file), path.join(publicDir, file));
       images[field] = `/fw2026-art/${file}`;
     }
   }
