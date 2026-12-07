@@ -3,6 +3,7 @@ import { Calendar, MapPin, HandHelping } from 'lucide-react';
 import { format } from 'date-fns';
 import type { Post } from '../../types';
 import { toDate } from '../../lib/firestoreDates';
+import { categoryLabel } from '../../lib/eventCategories';
 
 type EventCardVariant = 'hero' | 'standard' | 'past';
 
@@ -77,6 +78,16 @@ function MetadataRow({ post, compact = false }: { post: Post; compact?: boolean 
         </div>
       )}
     </div>
+  );
+}
+
+function CategoryTag({ post }: { post: Post }) {
+  const label = categoryLabel(post);
+  if (!label) return null;
+  return (
+    <span className="inline-block self-start font-sans text-xs font-semibold text-tan-dark bg-beige border border-tan-light rounded-full px-3 py-1 mb-3">
+      {label}
+    </span>
   );
 }
 
@@ -218,6 +229,7 @@ export default function EventCard({ post, variant = 'standard', showVolunteerPil
       <EventJsonLd post={post} ticket={ticket} />
       <CardImage post={post} className="aspect-video w-full" />
       <div className="p-6 flex flex-col flex-grow">
+        <CategoryTag post={post} />
         <h3 className="text-xl font-bold mb-3">
           <Link to={detailPath} className="hover:text-tan transition-colors">{post.title}</Link>
         </h3>

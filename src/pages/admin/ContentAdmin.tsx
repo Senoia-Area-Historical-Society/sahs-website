@@ -10,6 +10,7 @@ import { uploadFile } from '../../services/storage';
 import { getVolunteerSheets } from '../../services/api';
 import type { VolunteerSheet } from '../../types';
 import { buildEditorState, buildPostData, type Post } from '../../lib/postEditorMapping';
+import { EVENT_CATEGORIES } from '../../lib/eventCategories';
 import { formatDate, toDate } from '../../lib/firestoreDates';
 
 export default function ContentAdmin() {
@@ -359,6 +360,20 @@ export default function ContentAdmin() {
                       onChange={e => setEditingPost({...editingPost, eventLocation: e.target.value})}
                       className="w-full px-3 py-2 border border-tan-light rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-tan/50 bg-white"
                     />
+                  </div>
+                  <div>
+                    <label htmlFor="event-category" className="block text-sm font-bold text-charcoal mb-1">Category</label>
+                    {/* Empty string maps to null, never undefined — see CLAUDE.md on Firestore writes. */}
+                    <select
+                      id="event-category"
+                      value={editingPost.category || ''}
+                      onChange={e => setEditingPost({...editingPost, category: e.target.value || null})}
+                      className="w-full px-3 py-2 border border-tan-light rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-tan/50 bg-white"
+                    >
+                      <option value="">None</option>
+                      {EVENT_CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
+                    </select>
+                    <p className="text-xs text-charcoal/60 mt-1">Shown as a tag on the homepage and Events page, and used for the Events filters.</p>
                   </div>
                 </div>
               </div>

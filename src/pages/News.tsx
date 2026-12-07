@@ -6,6 +6,7 @@ import EventCard from '../components/public/EventCard';
 import CalendarSubscribe from '../components/public/CalendarSubscribe';
 import type { Post } from '../types';
 import Seo from '../components/Seo';
+import { categoriesPresent, categoryOf, type EventCategoryId } from '../lib/eventCategories';
 
 const PAST_EVENTS_SHOWN = 8;
 
@@ -14,6 +15,7 @@ export default function News() {
   const [pastEvents, setPastEvents] = useState<Post[]>([]);
   const [activeVolunteerSheets, setActiveVolunteerSheets] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<EventCategoryId | null>(null);
 
   useEffect(() => {
     async function loadContent() {
@@ -38,6 +40,11 @@ export default function News() {
     }
     loadContent();
   }, []);
+
+  // Chips are offered only for categories that actually occur, and only when there is
+  // something to choose between. The unfiltered view keeps its featured-first layout.
+  const chips = categoriesPresent(events);
+  const filtered = filter ? events.filter(e => categoryOf(e) === filter) : events;
 
   return (
     <div className="bg-cream min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8 font-serif text-charcoal">
@@ -79,17 +86,39 @@ export default function News() {
                 </div>
               ) : (
                 <div className="space-y-10">
-                  <EventCard
-                    post={events[0]}
-                    variant="hero"
-                    showVolunteerPill={activeVolunteerSheets[events[0].id]}
-                  />
+                  {chips.length > 0 && events.length > 1 && (
+                    <div role="group" aria-label="Filter events by type" className="flex flex-wrap gap-2">
+                      {[{ id: null, label: 'All' }, ...chips].map(chip => (
+                        <button
+                          key={chip.id ?? 'all'}
+                          type="button"
+                          aria-pressed={filter === chip.id}
+                          onClick={() => setFilter(chip.id)}
+                          className={`font-sans text-sm font-semibold rounded-full px-4 py-2 border transition-colors ${
+                            filter === chip.id
+                              ? 'bg-tan-dark text-white border-tan-dark'
+                              : 'bg-white text-charcoal border-tan-light hover:border-tan'
+                          }`}
+                        >
+                          {chip.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
-                  {events.length > 1 && (
+                  {!filter && (
+                    <EventCard
+                      post={events[0]}
+                      variant="hero"
+                      showVolunteerPill={activeVolunteerSheets[events[0].id]}
+                    />
+                  )}
+
+                  {(filter ? filtered.length > 0 : events.length > 1) && (
                     <div>
-                      <h3 className="text-xl font-bold mb-6">More Upcoming Events</h3>
+                      {!filter && <h3 className="text-xl font-bold mb-6">More Upcoming Events</h3>}
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {events.slice(1).map(event => (
+                        {(filter ? filtered : events.slice(1)).map(event => (
                           <EventCard
                             key={event.id}
                             post={event}

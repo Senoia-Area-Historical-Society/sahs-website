@@ -1,5 +1,6 @@
 import { format } from 'date-fns';
 import { toDate } from './firestoreDates';
+import { categoryOf } from './eventCategories';
 
 /**
  * How Home arranges the upcoming events it is handed (soonest first, from
@@ -14,15 +15,12 @@ export const SERIES_CARDS = 2;
 
 interface Titled {
   title?: string;
+  category?: unknown;
 }
 
-/**
- * The monthly lecture series is identified by its title convention —
- * "January 2027 Program: Real Heroes of the American Revolution". There is no
- * category field on a post yet; when one exists, switch this to read it.
- */
+/** Tagged "Monthly program", or — for posts not yet tagged — titled like one. */
 export function isMonthlyProgram(post: Titled): boolean {
-  return /\bprogram\b/i.test(post.title ?? '');
+  return categoryOf(post) === 'program';
 }
 
 /** "January 2027 Program: Real Heroes…" → "Real Heroes…". Titles without the prefix pass through. */

@@ -9,6 +9,7 @@ import {
   MUSEUM_HOURS_LONG,
 } from '../lib/visitInfo';
 import { ARCHIVES_URL } from '../lib/siteNav';
+import { categoryLabel } from '../lib/eventCategories';
 import CalendarSubscribe from '../components/public/CalendarSubscribe';
 import { EventStructuredData } from '../components/public/EventCard';
 import type { Post } from '../types';
@@ -75,6 +76,7 @@ function FeaturedEvent({ post }: { post: Post }) {
 function AgendaRow({ post }: { post: Post }) {
   const day = agendaDay(post.eventDate);
   const note = ticketNote(post);
+  const tag = categoryLabel(post);
   return (
     <li className="border-t border-tan-light">
       <EventStructuredData post={post} />
@@ -88,9 +90,10 @@ function AgendaRow({ post }: { post: Post }) {
             {post.location}
           </span>
         </span>
-        {note && (
-          <span className="hidden sm:inline-block flex-none font-sans text-xs font-semibold text-tan-dark bg-white border border-tan-light rounded-full px-3 py-1">
-            {note}
+        {(tag || note) && (
+          <span className="hidden sm:flex flex-none items-center gap-2 font-sans text-xs font-semibold text-tan-dark">
+            {tag && <span className="bg-white border border-tan-light rounded-full px-3 py-1">{tag}</span>}
+            {note && <span className="bg-beige border border-tan-light rounded-full px-3 py-1">{note}</span>}
           </span>
         )}
       </Link>
