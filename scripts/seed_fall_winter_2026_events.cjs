@@ -305,7 +305,34 @@ ${PROGRAM_FOOTER}
     content: `
 <h3>Save the Date</h3>
 <p>The Senoia Area Historical Society&rsquo;s <strong>Christmas Party</strong> is <strong>Thursday, December 10, 2026, at 6:30 PM</strong> at the Carmichael House &mdash; an evening of good food and good company to close out the year together.</p>
-<p>In recent years the party has been a potluck, with SAHS providing the ham and members bringing a dish to share. Watch your email for any RSVP details.</p>
+<p>The party is a potluck: SAHS provides the ham, and members bring a dish to share.</p>
+
+<h3>Bring a Dish</h3>
+<p>So we end up with a good spread and not six of the same casserole, please let us know what you plan to bring on the <a href="https://docs.google.com/forms/d/e/1FAIpQLSdy2dXO2zApw7aaNxsiMWd_AWKQ_Xc9OxAQDxh9iYq0V9RHKg/viewform" target="_blank" rel="noopener noreferrer"><strong>potluck sign-up form</strong></a>.</p>
+`,
+  },
+  {
+    key: 'feb-program',
+    slug: 'february-2027-program-basics-of-research-in-georgia',
+    title: 'February 2027 Program: The Basics of Research in Georgia',
+    // Speaker and title from Greg Crook, Dec 2 2026. Date is the usual second
+    // Thursday at 7:00 PM; February is EST (-05:00).
+    eventDate: '2027-02-11T19:00:00-05:00',
+    location: MUSEUM,
+    // No artwork yet: the event pages render a post without images.
+    art: {},
+    excerpt:
+      'Genealogist and historian Robert S. Davis, author of more than 2,000 works on Georgia history and records, shares the basics of researching your Georgia ancestors. Thursday, February 11 at 7:00 PM. Members free; guests $5 suggested donation.',
+    content: `
+<h3>The Basics of Research in Georgia</h3>
+<p>Join us for our February Monthly Program with genealogist and historian <strong>Robert S. Davis</strong>, one of the best-known names in Georgia family history research.</p>
+<p>Whether you are just starting on your family tree or have hit a brick wall, Bob will walk through the essentials of researching in Georgia: which records survive, where to find them, and how to make the most of them.</p>
+
+<h3>About the Speaker</h3>
+<p>Robert Scott &ldquo;Bob&rdquo; Davis Jr. is a retired senior professor of history who built the genealogy program at Wallace State Community College in Hanceville, Alabama, work recognized in 2006 with the Award for Outstanding Leadership in History from the American Association for State and Local History. He has more than 2,000 publications on genealogy, history and records, most of them about Georgia, including the research guide <em>Georgia Research</em>, and has spoken at hundreds of meetings across the country.</p>
+
+<h3>Details</h3>
+<p>Doors open at 6:30 PM for light refreshments and socializing. The program begins at 7:00 PM. Admission is free for members, with a suggested donation of $5 per person for guests.</p>
 `,
   },
   {
