@@ -22,6 +22,8 @@ export interface Post {
   galleryImages: string[]; 
   documentUrl?: string; 
   location?: string; 
+  /** An id from `src/lib/eventCategories.ts`. Optional — most older posts have none. */
+  category?: string | null;
   sponsorIds?: string[]; 
   
   // Ticketing fields
