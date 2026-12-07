@@ -319,8 +319,10 @@ ${PROGRAM_FOOTER}
     // Thursday at 7:00 PM; January is EST (-05:00).
     eventDate: '2027-01-14T19:00:00-05:00',
     location: MUSEUM,
-    // No artwork yet: the event pages render a post without images.
-    art: {},
+    // Parchment posters in the style of Susan Stitt's Sept/Oct flyers; regenerate with
+    // .artwork/generate-winter-2027-programs.sh.
+    artDir: 'winter-2027-programs',
+    art: { bannerImage: 'jan-program-banner-1920x1080.jpg', mainImage: 'jan-program-card-1200x675.jpg' },
     excerpt:
       'Lawrence W. Reed, President Emeritus of the Foundation for Economic Education and author of Real Heroes, tells the stories of the men and women who won American independence. Thursday, January 14 at 7:00 PM. Members free; guests $5 suggested donation.',
     content: `
@@ -343,8 +345,8 @@ ${PROGRAM_FOOTER}
     // Thursday at 7:00 PM; February is EST (-05:00).
     eventDate: '2027-02-11T19:00:00-05:00',
     location: MUSEUM,
-    // No artwork yet: the event pages render a post without images.
-    art: {},
+    artDir: 'winter-2027-programs',
+    art: { bannerImage: 'feb-program-banner-1920x1080.jpg', mainImage: 'feb-program-card-1200x675.jpg' },
     excerpt:
       'Genealogist and historian Robert S. Davis, author of more than 2,000 works on Georgia history and records, shares the basics of researching your Georgia ancestors. Thursday, February 11 at 7:00 PM. Members free; guests $5 suggested donation.',
     content: `
@@ -393,15 +395,17 @@ async function findExisting(ev) {
 
 async function seed(ev) {
   const images = Object.fromEntries(ART_FIELDS.map(f => [f, null]));
+  // An event may keep its artwork outside ART_DIR (the 2027 programs do).
+  const artDir = ev.artDir ? path.join(__dirname, '../.artwork', ev.artDir) : ART_DIR;
   for (const [field, file] of Object.entries(ev.art)) {
     if (PROD) {
-      images[field] = await uploadArtwork(ev.slug, file);
+      images[field] = await uploadArtwork(ev.slug, file, artDir);
     } else {
       // The emulator has no Storage, so stage the art in Vite's public/ dir
       // (gitignored) and reference it by path so local pages render for real.
       const publicDir = path.join(__dirname, '../public/fw2026-art');
       fs.mkdirSync(publicDir, { recursive: true });
-      fs.copyFileSync(path.join(ART_DIR, file), path.join(publicDir, file));
+      fs.copyFileSync(path.join(artDir, file), path.join(publicDir, file));
       images[field] = `/fw2026-art/${file}`;
     }
   }
