@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
+import VisitBar from './components/VisitBar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import AnalyticsTracker from './components/AnalyticsTracker';
@@ -72,6 +73,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <VisitBar />
       <Header />
       <main id="content" tabIndex={-1} className="flex-grow focus:outline-none">{children}</main>
       <Footer />
